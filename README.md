@@ -1,6 +1,8 @@
 # Production Cypress Workshop
 
-Six break-and-fix Cypress 16 labs built for the written course **[Production Cypress: Taming Slow, Flaky Suites in CI](https://www.marcelo-costa.com/articles#production-cypress-path)**.
+Six break-and-fix Cypress 16 labs built for the interactive written course **[Production Cypress 16: Taming Slow, Flaky Suites in CI](https://www.marcelo-costa.com/courses/production-cypress)**.
+
+Want to see Cypress 16 (`cy.getByRole()`, `cy.press()`, `cypress tap`, `e2e-mutants`) and Playwright 1.66 Test Agents running side-by-side on a full-stack Real World Banking app? Check out **[e2e-realworld-cypress-playwright](https://github.com/mcello23/e2e-realworld-cypress-playwright)** and its **[live HTML reports](https://mcello23.github.io/e2e-realworld-cypress-playwright/)**.
 
 No videos, no third-party demo sites, no external databases. Every lab runs against a tiny local Node server (`app/server.mjs`) and starts intentionally broken so you can see the real failure first, fix it, and verify the fix with a single command.
 
