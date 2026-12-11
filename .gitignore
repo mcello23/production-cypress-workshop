@@ -1,0 +1,9 @@
+node_modules/
+cypress/reports/
+cypress/screenshots/
+cypress/videos/
+e2e-mutants.*
+.e2e-mutants*
+reports/
+*.log
+.DS_Store

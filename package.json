@@ -1,0 +1,44 @@
+{
+  "name": "production-cypress-workshop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Six break-and-fix Cypress 16 labs covering repo guardrails, honest auth, flakes, CI triage, E2E mutation testing, and AI maintenance.",
+  "homepage": "https://www.marcelo-costa.com/articles#production-cypress-path",
+  "bugs": {
+    "url": "https://github.com/mcello23/production-cypress-workshop/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mcello23/production-cypress-workshop.git"
+  },
+  "license": "MIT",
+  "author": "Marcelo Costa",
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
+  },
+  "scripts": {
+    "app:start": "node app/server.mjs",
+    "check:01": "node scripts/check-lab.mjs 01",
+    "check:02": "node scripts/check-lab.mjs 02",
+    "check:03": "node scripts/check-lab.mjs 03",
+    "check:04": "node scripts/check-lab.mjs 04",
+    "check:05": "node scripts/check-lab.mjs 05",
+    "check:06": "node scripts/check-lab.mjs 06",
+    "check:all": "node scripts/check-lab.mjs all",
+    "verify:solutions": "node scripts/check-lab.mjs all --solution",
+    "verify:broken": "node scripts/check-lab.mjs all --expect-fail",
+    "typecheck:solutions": "tsc -p tsconfig.solutions.json",
+    "cy:open": "cypress open"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^10.0.0",
+    "@types/node": "^24.19.5",
+    "@typescript-eslint/parser": "^8.75.0",
+    "cypress": "^16.5.1",
+    "cypress-neo-reporter": "^2.1.1",
+    "dpdm": "^3.14.0",
+    "e2e-mutants": "^0.1.0",
+    "eslint": "^10.0.0",
+    "typescript": "^5.8.0"
+  }
+}

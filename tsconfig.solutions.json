@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["cypress/**/*.ts", "solutions/**/*.ts", "cypress.config.ts"]
+}
