@@ -57,6 +57,7 @@ jobs:
         run: |
           echo "| Lab | Result |" >> "$GITHUB_STEP_SUMMARY"
           echo "| --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+          post_failed=0
           for lab in $LABS; do
             code=0
             npm run --silent "check:$lab" || code=$?
@@ -65,17 +66,25 @@ jobs:
               1) state=failure; text="Lab $lab still fails" ;;
               *) state=error; text="Lab $lab could not be graded" ;;
             esac
-            gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
+            if gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
               -f state="$state" -f context="course/lab-$lab" \
-              -f description="$text" -f target_url="$RUN_URL"
+              -f description="$text" -f target_url="$RUN_URL"; then
+              echo "$lab" >> "$RUNNER_TEMP/graded"
+            else
+              echo "::warning::Could not post the status for lab $lab"
+              post_failed=1
+            fi
             echo "| $lab | $text |" >> "$GITHUB_STEP_SUMMARY"
           done
+          exit "$post_failed"
 
-      - name: Report setup failure
-        if: failure()
+      - name: Close labs left pending
+        if: failure() || cancelled()
         run: |
+          touch "$RUNNER_TEMP/graded"
           for lab in $LABS; do
+            grep -qx "$lab" "$RUNNER_TEMP/graded" && continue
             gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
               -f state=error -f context="course/lab-$lab" \
-              -f description="Grader setup failed" -f target_url="$RUN_URL"
+              -f description="Grading did not finish" -f target_url="$RUN_URL" || true
           done
