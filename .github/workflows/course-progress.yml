@@ -1,0 +1,81 @@
+name: Course progress
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  statuses: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LABS: 01 02 03 04 05 06
+
+jobs:
+  grade:
+    if: github.repository != 'mcello23/production-cypress-workshop' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Mark labs as grading
+        run: |
+          for lab in $LABS; do
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
+              -f state=pending -f context="course/lab-$lab" \
+              -f description="Grading lab $lab" -f target_url="$RUN_URL"
+          done
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Cypress binary
+        run: npx cypress install
+
+      - name: Grade labs
+        run: |
+          echo "| Lab | Result |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+          for lab in $LABS; do
+            code=0
+            npm run --silent "check:$lab" || code=$?
+            case "$code" in
+              0) state=success; text="Lab $lab passes" ;;
+              1) state=failure; text="Lab $lab still fails" ;;
+              *) state=error; text="Lab $lab could not be graded" ;;
+            esac
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
+              -f state="$state" -f context="course/lab-$lab" \
+              -f description="$text" -f target_url="$RUN_URL"
+            echo "| $lab | $text |" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Report setup failure
+        if: failure()
+        run: |
+          for lab in $LABS; do
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
+              -f state=error -f context="course/lab-$lab" \
+              -f description="Grader setup failed" -f target_url="$RUN_URL"
+          done
