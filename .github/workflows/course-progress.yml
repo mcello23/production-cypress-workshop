@@ -66,12 +66,21 @@ jobs:
               1) state=failure; text="Lab $lab still fails" ;;
               *) state=error; text="Lab $lab could not be graded" ;;
             esac
-            if gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
-              -f state="$state" -f context="course/lab-$lab" \
-              -f description="$text" -f target_url="$RUN_URL"; then
+            posted=0
+            for wait in 5 15 0; do
+              if gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
+                -f state="$state" -f context="course/lab-$lab" \
+                -f description="$text" -f target_url="$RUN_URL"; then
+                posted=1
+                break
+              fi
+              sleep "$wait"
+            done
+            if [ "$posted" = 1 ]; then
               echo "$lab" >> "$RUNNER_TEMP/graded"
             else
               echo "::warning::Could not post the status for lab $lab"
+              echo "$lab|$state|$text" >> "$RUNNER_TEMP/unposted"
               post_failed=1
             fi
             echo "| $lab | $text |" >> "$GITHUB_STEP_SUMMARY"
@@ -81,10 +90,17 @@ jobs:
       - name: Close labs left pending
         if: failure() || cancelled()
         run: |
-          touch "$RUNNER_TEMP/graded"
+          touch "$RUNNER_TEMP/graded" "$RUNNER_TEMP/unposted"
           for lab in $LABS; do
             grep -qx "$lab" "$RUNNER_TEMP/graded" && continue
+            state=error
+            text="Grading did not finish"
+            line=$(grep "^$lab|" "$RUNNER_TEMP/unposted" | tail -n 1 || true)
+            if [ -n "$line" ]; then
+              state=$(echo "$line" | cut -d'|' -f2)
+              text=$(echo "$line" | cut -d'|' -f3)
+            fi
             gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
-              -f state=error -f context="course/lab-$lab" \
-              -f description="Grading did not finish" -f target_url="$RUN_URL" || true
+              -f state="$state" -f context="course/lab-$lab" \
+              -f description="$text" -f target_url="$RUN_URL" || true
           done
