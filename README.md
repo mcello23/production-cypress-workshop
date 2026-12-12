@@ -6,6 +6,16 @@ Want to see Cypress 16 (`cy.getByRole()`, `cy.press()`, `cypress tap`, `e2e-muta
 
 No videos, no third-party demo sites, no external databases. Every lab runs against a tiny local Node server (`app/server.mjs`) and starts intentionally broken so you can see the real failure first, fix it, and verify the fix with a single command.
 
+## Start in your own repo (recommended)
+
+1. Click **Use this template → Create a new repository**. Keep it **public**: the [course page](https://www.marcelo-costa.com/courses/production-cypress) reads your lab results from GitHub's public API.
+2. In your new repo, open **Code → Codespaces → Create codespace on main**. The dev container installs Node 24, Cypress 16 and its Linux libraries, so nothing gets installed on your machine.
+3. Paste `your-user/your-repo` into **Your repo** on the course page.
+
+Every push to `main` runs [`course-progress.yml`](./.github/workflows/course-progress.yml). It grades the six labs and posts one commit status per lab (`course/lab-01` … `course/lab-06`), and the course page ticks each lab module once it passes in CI.
+
+To watch Cypress run, start `npm run app:start` in one terminal and `npm run cy:open` in another, then open the **Cypress desktop (noVNC)** port (6080) from the Ports tab.
+
 ## Prerequisites
 
 - Node.js 22.13+ or 24 LTS (Cypress 16 does not support Node 20, 23 or 25)

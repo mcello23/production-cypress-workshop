@@ -1,0 +1,17 @@
+{
+  "name": "Production Cypress Workshop",
+  "build": { "dockerfile": "Dockerfile" },
+  "features": {
+    "ghcr.io/devcontainers/features/desktop-lite:1": { "password": "noPassword" }
+  },
+  "forwardPorts": [4200, 6080],
+  "portsAttributes": {
+    "4200": { "label": "Workshop app", "onAutoForward": "silent" },
+    "6080": { "label": "Cypress desktop (noVNC)", "onAutoForward": "silent" }
+  },
+  "postCreateCommand": "npm ci && npx cypress install && npx cypress verify",
+  "customizations": {
+    "codespaces": { "openFiles": ["labs/01-guardrails/README.md"] },
+    "vscode": { "extensions": ["dbaeumer.vscode-eslint"] }
+  }
+}
